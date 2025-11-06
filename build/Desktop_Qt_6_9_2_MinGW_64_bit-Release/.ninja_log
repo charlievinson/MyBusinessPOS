@@ -1,0 +1,17 @@
+# ninja log v6
+23	1805	7834689760092572	ModernQtApp_autogen/timestamp	c7dceb374c9c92c9
+1829	8021	7834689762272559	CMakeFiles/ModernQtApp.dir/mainwindow.cpp.obj	3027162530985cfe
+1819	8041	7834689762172802	CMakeFiles/ModernQtApp.dir/ModernQtApp_autogen/mocs_compilation.cpp.obj	6e37f6b40ddbf286
+23	1805	7834689760092572	ModernQtApp_autogen/mocs_compilation.cpp	c7dceb374c9c92c9
+23	1805	7834689760092572	C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/ModernQtApp_autogen/timestamp	c7dceb374c9c92c9
+1824	7793	7834689762222706	CMakeFiles/ModernQtApp.dir/main.cpp.obj	a109181c011eb3c6
+23	1805	7834689760092572	C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/ModernQtApp_autogen/mocs_compilation.cpp	c7dceb374c9c92c9
+8041	8321	7834689824395270	ModernQtApp.exe	c39c11703a55ce2a
+200	10060	7834691207908060	InventoryPOS_autogen/timestamp	67cdf99467800ab7
+200	10060	7834691207908060	InventoryPOS_autogen/mocs_compilation.cpp	67cdf99467800ab7
+200	10060	7834691207908060	C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/InventoryPOS_autogen/timestamp	67cdf99467800ab7
+200	10060	7834691207908060	C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/InventoryPOS_autogen/mocs_compilation.cpp	67cdf99467800ab7
+10079	17710	7834691211112659	CMakeFiles/InventoryPOS.dir/main.cpp.obj	251ae3b408a005b7
+10088	18042	7834691211192524	CMakeFiles/InventoryPOS.dir/mainwindow.cpp.obj	f0df20bb1b2f96b7
+10074	18071	7834691211052808	CMakeFiles/InventoryPOS.dir/InventoryPOS_autogen/mocs_compilation.cpp.obj	f47c4edd9eef2551
+18072	18409	7834691291033635	InventoryPOS.exe	51377dc6ddb8073a

@@ -1,0 +1,5 @@
+C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/CMakeFiles/InventoryPOS.dir
+C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/CMakeFiles/edit_cache.dir
+C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/CMakeFiles/rebuild_cache.dir
+C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/CMakeFiles/InventoryPOS_autogen_timestamp_deps.dir
+C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Release/CMakeFiles/InventoryPOS_autogen.dir

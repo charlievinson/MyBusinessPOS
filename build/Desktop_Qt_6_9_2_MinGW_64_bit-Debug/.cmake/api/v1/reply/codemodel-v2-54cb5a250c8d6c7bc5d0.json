@@ -1,0 +1,78 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "InventoryPOS",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "InventoryPOS::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-InventoryPOS-Debug-88f517b0d6dd1c1faff4.json",
+					"name" : "InventoryPOS",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "InventoryPOS_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-InventoryPOS_autogen-Debug-818a943232216bd3f99e.json",
+					"name" : "InventoryPOS_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "InventoryPOS_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-InventoryPOS_autogen_timestamp_deps-Debug-9c4225913ab22595f593.json",
+					"name" : "InventoryPOS_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS/build/Desktop_Qt_6_9_2_MinGW_64_bit-Debug",
+		"source" : "C:/Users/Charlie/OneDrive/Desktop/qt/Inventory_POS"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}
