@@ -12,7 +12,8 @@ class QStackedLayout;
 class MainWindow : public QWidget
 {
     Q_OBJECT
-
+signals:
+    void inventoryUpdated();
 public:
     explicit MainWindow(DatabaseManager *dbManager, QWidget *parent = nullptr);
 
@@ -26,7 +27,8 @@ private slots:
 
 private:
     DatabaseManager *dbManager;
-    QStackedWidget *stackedWidget;
+    QStackedWidget *mainStackedWidget;
+    QStackedWidget *productionStackedWidget;
     QWidget *createAccountPage();
     QWidget *createSalePage();
     QWidget *createProductionPage();
@@ -37,9 +39,12 @@ private:
     QPushButton *saleButton;
     QPushButton *productionButton;
     QPushButton *inventoryButton;
+    QPushButton *preSliceButton;
+    QPushButton *coldProteinButton;
 
     LoginDialog *loginWidget;     // keypad / login dialog
     QWidget *contentWidget;       // main content widget (sidebar + stacked pages)
+    QWidget *productionContentWidget;
     QWidget *brandingBar;
     QStackedLayout *stackedView;  // switches between login view and mainAppArea
     User currentUser;

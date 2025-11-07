@@ -11,9 +11,8 @@ LoginDialog::LoginDialog(DatabaseManager *db, QWidget *parent)
 
 void LoginDialog::setupUI()
 {
-    // Make it fill the screen space properly
-    int parentWidth = parentWidget() ? parentWidget()->width() : 1200; // fallback
-    setFixedWidth(parentWidth / 2);  // take 1/3 of the screen width
+
+    setFixedWidth(300);
 
     // Background styling
     setStyleSheet(R"(
@@ -46,6 +45,7 @@ void LoginDialog::setupUI()
 
     // Display for entered code
     pinDisplay = new QLineEdit;
+    pinDisplay->setFixedWidth(250);
     pinDisplay->setEchoMode(QLineEdit::Password);
     pinDisplay->setAlignment(Qt::AlignCenter);
     pinDisplay->setReadOnly(true);
@@ -91,6 +91,7 @@ void LoginDialog::setupUI()
 void LoginDialog::handleButtonClicked()
 {
     QPushButton *button = qobject_cast<QPushButton*>(sender());
+
     if (button) {
         enteredCode += button->text();
         pinDisplay->setText(QString("*").repeated(enteredCode.length()));
@@ -106,7 +107,10 @@ void LoginDialog::handleClearClicked()
 void LoginDialog::handleLoginClicked()
 {
     if (enteredCode.isEmpty()) {
-        QMessageBox::warning(this, "Error", "Please enter your code.");
+        QMessageBox emptyPinMsgBox(this);
+        emptyPinMsgBox.setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+        emptyPinMsgBox.setText("Please enter PIN");
+        emptyPinMsgBox.exec();
         return;
     }
 
@@ -116,7 +120,12 @@ void LoginDialog::handleLoginClicked()
         enteredCode.clear();
         pinDisplay->clear();
     } else {
-        QMessageBox::critical(this, "Invalid", "Incorrect code. Try again.");
+
+        QMessageBox invalidPinMsgBox(this);
+        invalidPinMsgBox.setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+        invalidPinMsgBox.setText("Invalid PIN");
+        invalidPinMsgBox.exec();
+
         enteredCode.clear();
         pinDisplay->clear();
     }

@@ -30,7 +30,7 @@ MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
             background-color: #61dafb;
             border: none;
             border-radius: 8px;
-            padding: 8px 16px;
+            padding: 20px 24px;
             color: #000;
             font-weight: bold;
         }
@@ -88,15 +88,15 @@ MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
     sidebarLayout->addStretch();
 
     // Pages
-    stackedWidget = new QStackedWidget;
+    mainStackedWidget = new QStackedWidget;
     accountPage = createAccountPage();
-    stackedWidget->addWidget(accountPage);
-    stackedWidget->addWidget(createSalePage());
-    stackedWidget->addWidget(createProductionPage());
-    stackedWidget->addWidget(createInventoryPage());
+    mainStackedWidget->addWidget(accountPage);
+    mainStackedWidget->addWidget(createSalePage());
+    mainStackedWidget->addWidget(createProductionPage());
+    mainStackedWidget->addWidget(createInventoryPage());
 
     contentLayout->addLayout(sidebarLayout);
-    contentLayout->addWidget(stackedWidget, 1);
+    contentLayout->addWidget(mainStackedWidget, 1);
 
     // Add branding + content to app area
     appLayout->addWidget(brandingBar);
@@ -165,21 +165,198 @@ QWidget *MainWindow::createSalePage()
 
 QWidget *MainWindow::createProductionPage()
 {
-    QWidget *page = new QWidget;
-    QVBoxLayout *layout = new QVBoxLayout(page);
-    layout->addWidget(new QLabel("Production Screen — manage batches or orders"));
-    layout->addStretch();
-    return page;
+    // Remove any / don't call setStyleSheet here — keep global stylesheet in ctor.
+
+    // Root widget for the production page
+    QWidget *productionAppArea = new QWidget;
+    QVBoxLayout *productionAppLayout = new QVBoxLayout(productionAppArea);
+    productionAppLayout->setContentsMargins(0, 0, 0, 0);
+    productionAppLayout->setSpacing(0);
+
+    // --- Production content (sidebar + content area) ---
+    QWidget *productionContentWidget = new QWidget(productionAppArea);
+    QHBoxLayout *productionContentLayout = new QHBoxLayout(productionContentWidget);
+    productionContentLayout->setContentsMargins(0, 0, 0, 0);
+    productionContentLayout->setSpacing(0);
+
+    // --- Sidebar (use a widget so sizing is reliable) ---
+    QWidget *productionSidebar = new QWidget(productionContentWidget);
+    productionSidebar->setFixedWidth(220); // tweak width to match main sidebar
+    productionSidebar->setStyleSheet("background-color: #2e2f31;"); // same-ish background
+
+    QVBoxLayout *productionSidebarLayout = new QVBoxLayout(productionSidebar);
+    productionSidebarLayout->setContentsMargins(0, 0, 0, 0);
+    productionSidebarLayout->setSpacing(4);
+
+    // Buttons: match main sidebar style & sizing
+    preSliceButton = new QPushButton("Pre-Slice", productionSidebar);
+    coldProteinButton = new QPushButton("Cold Protein", productionSidebar);
+
+    QList<QPushButton*> prodButtons = { preSliceButton, coldProteinButton };
+    for (QPushButton *btn : prodButtons) {
+        btn->setMinimumHeight(64); // tall buttons
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        btn->setStyleSheet(R"(
+            QPushButton {
+                background-color: #61fb9cff;
+                color: #000;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #3fb779ff;
+            }
+        )");
+        productionSidebarLayout->addWidget(btn);
+    }
+    productionSidebarLayout->addStretch();
+
+    // --- Production stacked area (right side) ---
+    productionStackedWidget = new QStackedWidget(productionContentWidget);
+    QWidget *prodHome = new QWidget;
+    QVBoxLayout *homeLayout = new QVBoxLayout(prodHome);
+    homeLayout->addWidget(new QLabel("Production Home — select an operation"));
+    homeLayout->addStretch();
+
+    QWidget *prodPreSlice = new QWidget;
+    QVBoxLayout *psLayout = new QVBoxLayout(prodPreSlice);
+    psLayout->addWidget(new QLabel("Pre-Slice screen"));
+    psLayout->addStretch();
+
+    QWidget *prodColdProtein = new QWidget;
+    QVBoxLayout *cpLayout = new QVBoxLayout(prodColdProtein);
+    cpLayout->addWidget(new QLabel("Cold Protein screen"));
+    cpLayout->addStretch();
+
+    productionStackedWidget->addWidget(prodHome);         // index 0
+    productionStackedWidget->addWidget(prodPreSlice);    // index 1
+    productionStackedWidget->addWidget(prodColdProtein); // index 2
+
+    // Default: show home
+    productionStackedWidget->setCurrentIndex(0);
+
+    // Add sidebar widget and stacked content to the content layout
+    productionContentLayout->addWidget(productionSidebar);
+    productionContentLayout->addWidget(productionStackedWidget, 1);
+
+    // Wire up sidebar buttons to switch the productionStackedWidget
+    connect(preSliceButton, &QPushButton::clicked, this, [=](){
+        productionStackedWidget->setCurrentIndex(1);
+    });
+    connect(coldProteinButton, &QPushButton::clicked, this, [=](){
+        productionStackedWidget->setCurrentIndex(2);
+    });
+
+    // Add the content widget to the top-level production layout
+    productionAppLayout->addWidget(productionContentWidget);
+
+    return productionAppArea;
 }
+
 
 QWidget *MainWindow::createInventoryPage()
 {
     QWidget *page = new QWidget;
     QVBoxLayout *layout = new QVBoxLayout(page);
-    layout->addWidget(new QLabel("Inventory Screen — manage stock levels"));
+
+    QLabel *title = new QLabel("Inventory");
+    title->setStyleSheet("font-size: 22px; font-weight: bold;");
+    layout->addWidget(title);
+
+    // --- Inventory Table ---
+    QTableWidget *table = new QTableWidget;
+    table->setColumnCount(4);
+    table->setHorizontalHeaderLabels({"ID", "Name", "Price", "Quantity"});
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->setStyleSheet(R"(
+        QTableWidget {
+            background-color: #282c34;
+            gridline-color: #444;
+            border: 1px solid #61dafb;
+        }
+        QHeaderView::section {
+            background-color: #61dafb;
+            color: black;
+            font-weight: bold;
+            padding: 6px;
+            border: none;
+        }
+        QTableWidget::item {
+            padding: 6px;
+        }
+        QTableWidget::item:selected {
+            background-color: #52c7ea;
+            color: black;
+        }
+    )");
+    layout->addWidget(table, 1); // expand to fill most of the page
+
+    // --- Load products from DB ---
+    auto loadProducts = [=]() {
+        table->setRowCount(0);
+        QList<Product> products = dbManager->getAllProducts();
+        table->setRowCount(products.size());
+        for (int i = 0; i < products.size(); ++i) {
+            const Product &p = products[i];
+            table->setItem(i, 0, new QTableWidgetItem(QString::number(p.id)));
+            table->setItem(i, 1, new QTableWidgetItem(p.name));
+            table->setItem(i, 2, new QTableWidgetItem(QString::number(p.price, 'f', 2)));
+            table->setItem(i, 3, new QTableWidgetItem(QString::number(p.quantity)));
+        }
+    };
+
+    loadProducts();
+
+    // --- Buttons ---
+    QHBoxLayout *buttonLayout = new QHBoxLayout;
+    QPushButton *addBtn = new QPushButton("Add Item");
+    QPushButton *removeBtn = new QPushButton("Remove Item");
+    QPushButton *editBtn = new QPushButton("Edit Item");
+
+    buttonLayout->addWidget(addBtn);
+    buttonLayout->addWidget(removeBtn);
+    buttonLayout->addWidget(editBtn);
+    buttonLayout->addStretch();
+    layout->addLayout(buttonLayout);
+
+    // --- DELETE ITEM FUNCTIONALITY ---
+    connect(removeBtn, &QPushButton::clicked, [=]() {
+        QList<QTableWidgetSelectionRange> selected = table->selectedRanges();
+        if (selected.isEmpty()) {
+            QMessageBox::warning(page, "No Selection", "Please select an item to remove.");
+            return;
+        }
+
+        int row = selected.first().topRow();
+        int productId = table->item(row, 0)->text().toInt();
+        QString productName = table->item(row, 1)->text();
+
+        QMessageBox::StandardButton confirm = QMessageBox::question(
+            page,
+            "Confirm Delete",
+            QString("Are you sure you want to delete '%1'?").arg(productName),
+            QMessageBox::Yes | QMessageBox::No
+        );
+
+        if (confirm == QMessageBox::Yes) {
+            if (dbManager->deleteProduct(productId)) {
+                QMessageBox::information(page, "Deleted", QString("'%1' removed.").arg(productName));
+                loadProducts(); // refresh table
+            } else {
+                QMessageBox::warning(page, "Error", "Failed to remove item from database.");
+            }
+        }
+    });
+
+    // --- Optional: refresh table after returning to page ---
+    connect(this, &MainWindow::inventoryUpdated, loadProducts);
+
     layout->addStretch();
     return page;
 }
+
+
 
 void MainWindow::handleLoginSuccess(const User &user)
 {
@@ -231,14 +408,14 @@ void MainWindow::onSidebarButtonClicked(const QString &pageName)
         return;
     }
 
-    if (pageName == "Sale") stackedWidget->setCurrentIndex(1);
-    else if (pageName == "Production") stackedWidget->setCurrentIndex(2);
-    else if (pageName == "Inventory") stackedWidget->setCurrentIndex(3);
+    if (pageName == "Sale") mainStackedWidget->setCurrentIndex(1);
+    else if (pageName == "Production") mainStackedWidget->setCurrentIndex(2);
+    else if (pageName == "Inventory") mainStackedWidget->setCurrentIndex(3);
 }
 
 void MainWindow::showAccountPage()
 {
-    stackedWidget->setCurrentIndex(0);
+    mainStackedWidget->setCurrentIndex(0);
 
     QVBoxLayout *layout = qobject_cast<QVBoxLayout*>(accountPage->layout());
     if (!layout) return;

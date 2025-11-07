@@ -31,26 +31,6 @@ DatabaseManager::DatabaseManager(QObject *parent)
 
     addDefaultUsers();
 
-    // ✅ Seed default products if none exist
-    query.exec("SELECT COUNT(*) FROM products");
-    if (query.next() && query.value(0).toInt() == 0) {
-        QStringList names = {
-            "Apples", "Bananas", "Oranges", "Bread", "Milk", "Eggs", "Butter",
-            "Cheese", "Coffee", "Tea", "Sugar", "Flour", "Rice", "Pasta",
-            "Chicken", "Beef", "Fish", "Soap", "Shampoo", "Toothpaste"
-        };
-
-        for (const QString &name : names) {
-            QSqlQuery insert;
-            insert.prepare("INSERT INTO products (name, price, quantity) VALUES (:name, :price, :quantity)");
-            insert.bindValue(":name", name);
-            insert.bindValue(":price", 100); // random price for testing
-            insert.bindValue(":quantity", 10); // default stock
-            insert.exec();
-        }
-
-        qDebug() << "Seeded default products.";
-    }
 }
 
 
@@ -100,7 +80,7 @@ User DatabaseManager::getUserByPin(const QString &pin)
 
 // INVENTORY FUNCTIONALITY //
 
-/*
+
 void DatabaseManager::initDatabase()
 {
     QString dbPath = QDir::currentPath() + "/inventory.db";
@@ -219,4 +199,3 @@ bool DatabaseManager::updateQuantity(int id, int newQuantity)
     return true;
 }
 
-*/
