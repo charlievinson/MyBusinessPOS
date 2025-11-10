@@ -80,7 +80,7 @@ User DatabaseManager::getUserByPin(const QString &pin)
 
 // INVENTORY FUNCTIONALITY //
 
-
+/*
 void DatabaseManager::initDatabase()
 {
     QString dbPath = QDir::currentPath() + "/inventory.db";
@@ -99,6 +99,7 @@ void DatabaseManager::initDatabase()
                "price REAL NOT NULL, "
                "quantity INTEGER NOT NULL)");
 }
+               */
 
 bool DatabaseManager::addProduct(const Product &product)
 {

@@ -12,6 +12,7 @@
 #include <QMessageBox>
 #include <QStackedWidget>
 #include <QStackedLayout>
+#include <QSpinBox>
 
 MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
     : QWidget(parent), dbManager(db)
@@ -129,8 +130,8 @@ MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
 
     connect(accountButton, &QPushButton::clicked, this, &MainWindow::showAccountPage);
     connect(saleButton, &QPushButton::clicked, [=](){ onSidebarButtonClicked("Sale"); });
-    connect(productionButton, &QPushButton::clicked, [=](){ onSidebarButtonClicked("Production"); });
-    connect(inventoryButton, &QPushButton::clicked, [=](){ onSidebarButtonClicked("Inventory"); });
+    connect(productionButton, &QPushButton::clicked, [=](){ resetProductionPage(); onSidebarButtonClicked("Production"); });
+    connect(inventoryButton, &QPushButton::clicked, [=](){ resetInventoryPage(); onSidebarButtonClicked("Inventory"); });
 
     // Default state
     currentUser.isLoggedIn = false;
@@ -168,13 +169,13 @@ QWidget *MainWindow::createProductionPage()
     // Remove any / don't call setStyleSheet here — keep global stylesheet in ctor.
 
     // Root widget for the production page
-    QWidget *productionAppArea = new QWidget;
-    QVBoxLayout *productionAppLayout = new QVBoxLayout(productionAppArea);
+    productionPage = new QWidget;
+    QVBoxLayout *productionAppLayout = new QVBoxLayout(productionPage);
     productionAppLayout->setContentsMargins(0, 0, 0, 0);
     productionAppLayout->setSpacing(0);
 
     // --- Production content (sidebar + content area) ---
-    QWidget *productionContentWidget = new QWidget(productionAppArea);
+    QWidget *productionContentWidget = new QWidget(productionPage);
     QHBoxLayout *productionContentLayout = new QHBoxLayout(productionContentWidget);
     productionContentLayout->setContentsMargins(0, 0, 0, 0);
     productionContentLayout->setSpacing(0);
@@ -249,20 +250,68 @@ QWidget *MainWindow::createProductionPage()
     // Add the content widget to the top-level production layout
     productionAppLayout->addWidget(productionContentWidget);
 
-    return productionAppArea;
+    return productionPage;
 }
+
+/*
+table->setStyleSheet(R"(
+        QTableWidget {
+            background-color: #282c34;
+            gridline-color: #444;
+            border: 1px solid #61dafb;
+        }
+        QHeaderView::section {
+            background-color: #61dafb;
+            color: black;
+            font-weight: bold;
+            padding: 6px;
+            border: none;
+        }
+        QTableWidget::item {
+            padding: 6px;
+        }
+        QTableWidget::item:selected {
+            background-color: #52c7ea;
+            color: black;
+        }
+    )");
+*/
+
+
+
 
 
 QWidget *MainWindow::createInventoryPage()
 {
+    /*
     QWidget *page = new QWidget;
-    QVBoxLayout *layout = new QVBoxLayout(page);
+    QVBoxLayout *mainLayout = new QVBoxLayout(page);
 
     QLabel *title = new QLabel("Inventory");
     title->setStyleSheet("font-size: 22px; font-weight: bold;");
-    layout->addWidget(title);
+    mainLayout->addWidget(title);
 
-    // --- Inventory Table ---
+    QStackedWidget *inventoryStack = new QStackedWidget;
+    mainLayout->addWidget(inventoryStack, 1);
+    */
+
+    inventoryPage = new QWidget;  // Store pointer for resets
+    QVBoxLayout *mainLayout = new QVBoxLayout(inventoryPage);
+
+    QLabel *title = new QLabel("Inventory");
+    title->setStyleSheet("font-size: 22px; font-weight: bold;");
+    mainLayout->addWidget(title);
+
+    inventoryStack = new QStackedWidget(inventoryPage);
+    inventoryStack->setObjectName("inventoryStack"); // So findChild can still find it if needed
+    mainLayout->addWidget(inventoryStack, 1);
+
+    // -------------------------------
+    // INVENTORY LIST PAGE
+    // -------------------------------
+    QWidget *inventoryListPage = new QWidget;
+    QVBoxLayout *listLayout = new QVBoxLayout(inventoryListPage);
+
     QTableWidget *table = new QTableWidget;
     table->setColumnCount(4);
     table->setHorizontalHeaderLabels({"ID", "Name", "Price", "Quantity"});
@@ -290,9 +339,8 @@ QWidget *MainWindow::createInventoryPage()
             color: black;
         }
     )");
-    layout->addWidget(table, 1); // expand to fill most of the page
+    listLayout->addWidget(table, 1);
 
-    // --- Load products from DB ---
     auto loadProducts = [=]() {
         table->setRowCount(0);
         QList<Product> products = dbManager->getAllProducts();
@@ -308,23 +356,161 @@ QWidget *MainWindow::createInventoryPage()
 
     loadProducts();
 
-    // --- Buttons ---
     QHBoxLayout *buttonLayout = new QHBoxLayout;
     QPushButton *addBtn = new QPushButton("Add Item");
     QPushButton *removeBtn = new QPushButton("Remove Item");
     QPushButton *editBtn = new QPushButton("Edit Item");
-
     buttonLayout->addWidget(addBtn);
     buttonLayout->addWidget(removeBtn);
     buttonLayout->addWidget(editBtn);
     buttonLayout->addStretch();
-    layout->addLayout(buttonLayout);
+    listLayout->addLayout(buttonLayout);
 
-    // --- DELETE ITEM FUNCTIONALITY ---
+    inventoryStack->addWidget(inventoryListPage);
+
+    // -------------------------------
+    // ADD INVENTORY PAGE (tablet-friendly)
+    // -------------------------------
+    QWidget *addInventoryPage = new QWidget;
+    QVBoxLayout *addLayout = new QVBoxLayout(addInventoryPage);
+
+    QLabel *addTitle = new QLabel("Add to Inventory");
+    addTitle->setStyleSheet("font-size: 24px; font-weight: bold;");
+    addLayout->addWidget(addTitle, 0, Qt::AlignCenter);
+
+    // Grid of product items
+    QWidget *gridContainer = new QWidget;
+    QGridLayout *gridLayout = new QGridLayout(gridContainer);
+    gridLayout->setSpacing(30);
+    gridLayout->setContentsMargins(20, 20, 20, 20);
+
+    QStringList productNames = {"Cheese", "Tomatoes", "Lettuce", "Bread", "Sauce"};
+    auto quantityMap = std::make_shared<QMap<QString, int>>();
+    auto quantityLabels = std::make_shared<QMap<QString, QLabel*>>();
+
+
+    int columns = 3; // 3 items per row
+    for (int i = 0; i < productNames.size(); ++i) {
+        QString name = productNames[i];
+
+        QWidget *itemWidget = new QWidget;
+        QVBoxLayout *itemLayout = new QVBoxLayout(itemWidget);
+        itemLayout->setSpacing(10);
+        itemLayout->setAlignment(Qt::AlignCenter);
+
+        // Large item button
+        QPushButton *itemButton = new QPushButton(name);
+        itemButton->setFixedSize(220, 120);
+        itemButton->setStyleSheet(R"(
+            QPushButton {
+                background-color: #61dafb;
+                color: black;
+                font-size: 22px;
+                font-weight: bold;
+                border-radius: 12px;
+            }
+            QPushButton:hover { background-color: #52c7ea; }
+        )");
+
+        // Quantity controls
+        QWidget *qtyRow = new QWidget;
+        QHBoxLayout *qtyLayout = new QHBoxLayout(qtyRow);
+        qtyLayout->setContentsMargins(0, 0, 0, 0);
+        qtyLayout->setSpacing(10);
+        qtyLayout->setAlignment(Qt::AlignCenter);
+
+        QPushButton *minusBtn = new QPushButton("-");
+        minusBtn->setFixedSize(60, 60);
+        minusBtn->setStyleSheet("font-size: 30px; font-weight: bold; background-color: #444; color: white; border-radius: 10px;");
+
+        QLabel *qtyLabel = new QLabel("0");
+        qtyLabel->setAlignment(Qt::AlignCenter);
+        qtyLabel->setStyleSheet("font-size: 26px; min-width: 40px;");
+
+        QPushButton *plusBtn = new QPushButton("+");
+        plusBtn->setFixedSize(60, 60);
+        plusBtn->setStyleSheet("font-size: 30px; font-weight: bold; background-color: #444; color: white; border-radius: 10px;");
+
+        qtyLayout->addWidget(minusBtn);
+        qtyLayout->addWidget(qtyLabel);
+        qtyLayout->addWidget(plusBtn);
+
+        itemLayout->addWidget(itemButton);
+        itemLayout->addWidget(qtyRow);
+        itemLayout->setAlignment(Qt::AlignCenter);
+
+        gridLayout->addWidget(itemWidget, i / columns, i % columns);
+
+        (*quantityMap)[name] = 0;
+        (*quantityLabels)[name] = qtyLabel;
+
+        connect(plusBtn, &QPushButton::clicked, [=]() {
+            (*quantityMap)[name]++;
+            qtyLabel->setText(QString::number((*quantityMap)[name]));
+        });
+        
+        connect(minusBtn, &QPushButton::clicked, [=]() {
+            if ((*quantityMap)[name] > 0)
+                (*quantityMap)[name]--;
+            qtyLabel->setText(QString::number((*quantityMap)[name]));
+        });
+    }
+
+    addLayout->addWidget(gridContainer, 1, Qt::AlignCenter);
+
+    // Confirm button
+    QPushButton *confirmAddBtn = new QPushButton("Add Selected Items");
+    confirmAddBtn->setFixedHeight(70);
+    confirmAddBtn->setStyleSheet("font-size: 22px; font-weight: bold; background-color: #61dafb; color: black; border-radius: 12px;");
+    addLayout->addSpacing(20);
+    addLayout->addWidget(confirmAddBtn, 0, Qt::AlignCenter);
+
+    inventoryStack->addWidget(addInventoryPage);
+
+    // -------------------------------
+    // CONNECTIONS
+    // -------------------------------
+    connect(addBtn, &QPushButton::clicked, [=]() {
+        inventoryStack->setCurrentWidget(addInventoryPage);
+    });
+
+    connect(confirmAddBtn, &QPushButton::clicked, [=]() {
+        bool anyAdded = false;
+        for (const QString &name : productNames) {
+            int qty = (*quantityMap)[name];
+            if (qty > 0) {
+                QList<Product> products = dbManager->getAllProducts();
+                auto it = std::find_if(products.begin(), products.end(),
+                                       [&](const Product &p) { return p.name == name; });
+
+                if (it != products.end()) {
+                    int newQty = it->quantity + qty;
+                    dbManager->updateQuantity(it->id, newQty);
+                } else {
+                    Product newProduct;
+                    newProduct.name = name;
+                    newProduct.price = 0.0;
+                    newProduct.quantity = qty;
+                    dbManager->addProduct(newProduct);
+                }
+
+                anyAdded = true;
+                (*quantityMap)[name] = 0;
+                (*quantityLabels)[name]->setText("0");
+            }
+        }
+
+        if (anyAdded) {
+            loadProducts();
+        }
+
+        inventoryStack->setCurrentWidget(inventoryListPage);
+    });
+
     connect(removeBtn, &QPushButton::clicked, [=]() {
         QList<QTableWidgetSelectionRange> selected = table->selectedRanges();
         if (selected.isEmpty()) {
-            QMessageBox::warning(page, "No Selection", "Please select an item to remove.");
+            QMessageBox::warning(inventoryPage, "No Selection", "Please select an item to remove.");
             return;
         }
 
@@ -332,28 +518,18 @@ QWidget *MainWindow::createInventoryPage()
         int productId = table->item(row, 0)->text().toInt();
         QString productName = table->item(row, 1)->text();
 
-        QMessageBox::StandardButton confirm = QMessageBox::question(
-            page,
-            "Confirm Delete",
-            QString("Are you sure you want to delete '%1'?").arg(productName),
-            QMessageBox::Yes | QMessageBox::No
-        );
-
-        if (confirm == QMessageBox::Yes) {
-            if (dbManager->deleteProduct(productId)) {
-                QMessageBox::information(page, "Deleted", QString("'%1' removed.").arg(productName));
-                loadProducts(); // refresh table
-            } else {
-                QMessageBox::warning(page, "Error", "Failed to remove item from database.");
-            }
+        if (QMessageBox::question(inventoryPage, "Confirm Delete",
+            QString("Delete '%1'?").arg(productName),
+            QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
+        {
+            dbManager->deleteProduct(productId);
+            loadProducts();
         }
     });
 
-    // --- Optional: refresh table after returning to page ---
-    connect(this, &MainWindow::inventoryUpdated, loadProducts);
-
-    layout->addStretch();
-    return page;
+    mainLayout->addStretch();
+    return inventoryPage;
+    
 }
 
 
@@ -442,3 +618,22 @@ void MainWindow::showAccountPage()
 
     layout->addStretch();
 }
+
+
+void MainWindow::resetInventoryPage()
+{
+    if (!inventoryStack)
+        return;
+
+    inventoryStack->setCurrentIndex(0);
+}
+
+
+void MainWindow::resetProductionPage()
+{
+    if (!productionStackedWidget)
+        return;
+
+    productionStackedWidget->setCurrentIndex(0);
+}
+

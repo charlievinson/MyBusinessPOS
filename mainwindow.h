@@ -29,11 +29,17 @@ private:
     DatabaseManager *dbManager;
     QStackedWidget *mainStackedWidget;
     QStackedWidget *productionStackedWidget;
+    QStackedWidget *inventoryStack;
     QWidget *createAccountPage();
     QWidget *createSalePage();
     QWidget *createProductionPage();
     QWidget *createInventoryPage();
+
+    // Pages
     QWidget *accountPage;
+    QWidget *salePage;
+    QWidget *productionPage;
+    QWidget *inventoryPage;
 
     QPushButton *accountButton;
     QPushButton *saleButton;
@@ -49,6 +55,8 @@ private:
     QStackedLayout *stackedView;  // switches between login view and mainAppArea
     User currentUser;
     void updateSidebarState();
+    void resetProductionPage();
+    void resetInventoryPage();
 };
 
 #endif // MAINWINDOW_H
